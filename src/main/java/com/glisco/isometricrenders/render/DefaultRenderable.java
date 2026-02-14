@@ -41,4 +41,9 @@ public abstract class DefaultRenderable<P extends DefaultPropertyBundle> impleme
     protected Vector4f getLightDirection() {
         return new Vector4f(this.properties().lightAngle.get() / 90f, .35f, 1, 0);
     }
+
+    @Override
+    public void resetRotation() {
+        this.properties().resetRotation();
+    }
 }

@@ -32,4 +32,9 @@ public class EmptyRenderable implements Renderable<PropertyBundle> {
     public ExportPathSpec exportPath() {
         return ExportPathSpec.of("", "empty");
     }
+
+    @Override
+    public void resetRotation() {
+
+    }
 }

@@ -14,6 +14,7 @@ import io.wispforest.owo.ui.core.Insets;
 import io.wispforest.owo.ui.core.Sizing;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.text.Text;
 import org.joml.Matrix4f;
 
 import java.util.List;
@@ -77,6 +78,15 @@ public class BatchRenderable<R extends Renderable<?>> implements Renderable<Batc
         this.renderDelay = Math.max((int) Math.pow(GlobalProperties.exportResolution / 1024f, 2) * 100L, 75);
     }
 
+    private void updateDelegate() {
+        this.currentDelegate = delegates.get(currentIndex);
+    }
+
+    @Override
+    public void resetRotation() {
+        this.currentDelegate.resetRotation();
+    }
+
     private void reset() {
         this.batchActive = false;
         this.lastRenderTime = -1;
@@ -134,6 +144,19 @@ public class BatchRenderable<R extends Renderable<?>> implements Renderable<Batc
                     button.active = false;
                 });
                 builder.row.child(startButton.horizontalSizing(Sizing.fixed(60)).margins(Insets.right(5)));
+                final var nextButton = Components.button(Text.literal("next"), buttonComponent -> {
+                    if (batchRenderable.currentIndex < batchRenderable.delegates.size()) {
+                        batchRenderable.currentIndex += 1;
+                        batchRenderable.updateDelegate();
+                    }
+                });
+                builder.row.child(nextButton.horizontalSizing(Sizing.fixed(30)).margins(Insets.right(5)));
+                builder.row.child(Components.button(Text.literal("previous"), buttonComponent -> {
+                    if (batchRenderable.currentIndex > 0) {
+                        batchRenderable.currentIndex -= 1;
+                        batchRenderable.updateDelegate();
+                    }
+                }));
                 builder.row.child(Components.button(Translate.gui("batch.reset"), (ButtonComponent button) -> {
                     batchRenderable.reset();
                     startButton.active = true;

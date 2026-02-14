@@ -5,16 +5,12 @@ import com.glisco.isometricrenders.mixin.access.ParticleManagerAccessor;
 import com.glisco.isometricrenders.property.DefaultPropertyBundle;
 import com.glisco.isometricrenders.property.GlobalProperties;
 import com.glisco.isometricrenders.property.Property;
-import com.glisco.isometricrenders.render.DefaultRenderable;
-import com.glisco.isometricrenders.render.Renderable;
-import com.glisco.isometricrenders.render.RenderableDispatcher;
-import com.glisco.isometricrenders.render.TickingRenderable;
+import com.glisco.isometricrenders.render.*;
 import com.glisco.isometricrenders.util.*;
 import com.glisco.isometricrenders.widget.IOStateComponent;
 import com.glisco.isometricrenders.widget.NotificationComponent;
 import com.mojang.blaze3d.systems.RenderSystem;
 import io.wispforest.owo.ui.base.BaseOwoScreen;
-import io.wispforest.owo.ui.component.ButtonComponent;
 import io.wispforest.owo.ui.component.Components;
 import io.wispforest.owo.ui.container.Containers;
 import io.wispforest.owo.ui.container.FlowLayout;
@@ -31,7 +27,6 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.tooltip.TooltipComponent;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.option.Perspective;
-import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.text.Text;
 import net.minecraft.util.DyeColor;
 import net.minecraft.util.Util;
@@ -98,6 +93,7 @@ public class RenderScreen extends BaseOwoScreen<FlowLayout> {
 
     private final List<Framebuffer> renderedFrames = new ArrayList<>();
     private int remainingAnimationFrames;
+    private boolean shouldResetRot;
 
     public RenderScreen(Renderable<?> renderable) {
         this.renderable = renderable;
@@ -258,10 +254,10 @@ public class RenderScreen extends BaseOwoScreen<FlowLayout> {
                     this.exportAnimationButton = Components.button(Translate.gui("export_animation"), button -> {
                         if (this.memoryGuard.canFit(this.estimateMemoryUsage(exportFrames)) || Screen.hasShiftDown()) {
                             this.remainingAnimationFrames = exportFrames;
-
                             this.client.getWindow().setFramerateLimit(Integer.parseInt(framerateField.getText()));
                             IsometricRenders.skipNextWorldRender();
 
+                            shouldResetRot = true;
                             button.active = false;
                             button.setMessage(Translate.gui("exporting"));
                         }
@@ -344,16 +340,6 @@ public class RenderScreen extends BaseOwoScreen<FlowLayout> {
                 this.exportAnimationButton.tooltip(this.memoryGuard.getStatusTooltip(this.estimateMemoryUsage(exportFrames)).stream().map(text -> TooltipComponent.of(text.asOrderedText())).toList());
             }
 
-//            fill(matrices, viewportEndX + 160, 45, viewportEndX + 168, 53, GlobalProperties.backgroundColor | 255 << 24);
-
-//            client.textRenderer.draw(matrices, Translate.gui("hotkeys"), viewportEndX + 12, height - 20, 0xAAAAAA);
-//
-//            client.textRenderer.draw(matrices, Translate.gui("memory_warning1"), 10, height - 60, 0xAAAAAA);
-//            client.textRenderer.draw(matrices, Translate.gui("memory_warning2"), 10, height - 50, 0xAAAAAA);
-//            client.textRenderer.draw(matrices, Translate.gui("memory_warning3"), 10, height - 40, 0xAAAAAA);
-//            client.textRenderer.draw(matrices, Translate.gui("memory_warning4"), 10, height - 30, 0xAAAAAA);
-//            client.textRenderer.draw(matrices, Translate.gui("memory_warning5"), 10, height - 20, 0xAAAAAA);
-
             if (ImageIO.taskCount() > 0) {
                 if (!this.ioStateComponent.hasParent()) {
                     this.notificationArea.child(this.ioStateComponent);
@@ -377,6 +363,11 @@ public class RenderScreen extends BaseOwoScreen<FlowLayout> {
             });
 
             this.captureScheduled = false;
+        }
+
+        if (this.shouldResetRot) {
+            this.renderable.resetRotation();
+            this.shouldResetRot = false;
         }
 
         if (this.remainingAnimationFrames > 0) {

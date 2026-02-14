@@ -94,4 +94,8 @@ public class DefaultPropertyBundle implements PropertyBundle {
     public static DefaultPropertyBundle get() {
         return INSTANCE;
     }
+
+    public void resetRotation() {
+        this.rotationOffset = 0;
+    }
 }

@@ -28,4 +28,6 @@ public interface Renderable<P extends PropertyBundle> {
     P properties();
 
     ExportPathSpec exportPath();
+
+    void resetRotation();
 }
